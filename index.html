@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ගණිත ප්‍රශ්නාවලිය | ලාභ සහ අලාභ</title>
+    <style>
+        :root {
+            --primary-blue: #00d2ff;
+            --science-green: #00ff88;
+            --danger-red: #ff4b2b;
+            --dark-bg: #0f172a;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Noto Sans Sinhala', sans-serif;
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+            background-size: 40px 40px;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "➕ ➖ ✖ ➗ 🧮 %";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            font-size: 5rem;
+            opacity: 0.03;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .quiz-container {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(15px);
+            border: 2px solid var(--primary-blue);
+            border-radius: 30px;
+            padding: 40px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
+            position: relative;
+        }
+
+        .login-screen input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid var(--primary-blue);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .login-screen input:focus {
+            outline: none;
+            box-shadow: 0 0 15px var(--primary-blue);
+        }
+
+        .btn-block {
+            width: 100%;
+            background: var(--primary-blue);
+            color: #0f172a;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-block:hover {
+            background: white;
+            transform: scale(1.02);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        #progress-inner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--science-green));
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-text {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 35px;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            padding: 22px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: left;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: rgba(0, 210, 255, 0.1);
+            border-color: var(--primary-blue);
+            transform: translateX(10px);
+        }
+
+        .correct { 
+            background: var(--science-green) !important; 
+            color: #000 !important; 
+            font-weight: bold;
+            border-color: var(--science-green) !important;
+        }
+
+        .wrong { 
+            background: var(--danger-red) !important; 
+            color: white !important; 
+            border-color: var(--danger-red) !important;
+        }
+
+        #next-btn {
+            margin-top: 30px;
+            background: var(--primary-blue);
+            color: #0f172a;
+            border: none;
+            padding: 15px 45px;
+            border-radius: 50px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.4);
+        }
+
+        #next-btn:hover {
+            background: white;
+        }
+
+        .result-screen h2 { font-size: 3.5rem; color: var(--science-green); }
+        .score-display { font-size: 5rem; font-weight: bold; margin: 15px 0; color: var(--science-green); }
+        #student-name-display { font-size: 2.2rem; color: #fff; font-weight: bold; margin-bottom: 10px; }
+
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .score-table th, .score-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .score-table th {
+            background-color: rgba(0, 210, 255, 0.2);
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+
+        .score-table tr:hover {
+            background: rgba(0, 210, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div id="login-ui" class="login-screen" style="text-align: center;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 30px; color: var(--primary-blue);">ලාභ සහ අලාභ ප්‍රශ්නාවලිය</h2>
+            <p style="font-size: 1.5rem; margin-bottom: 20px;">ප්‍රශ්නාවලිය ආරම්භ කිරීම සඳහා ඔබේ නම ඇතුළත් කරන්න:</p>
+            <input type="text" id="student-name" placeholder="ඔබේ නම මෙතන ලියන්න..." required>
+            <button class="btn-block" onclick="startQuiz()">ප්‍රශ්නාවලිය ආරම්භ කරන්න ➔</button>
+            <button class="btn-block" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);" onclick="showRecordsOnly()">සිසුන්ගේ ලකුණු ලේඛනය බැලීමට</button>
+        </div>
+
+        <div id="quiz-ui" style="display: none;">
+            <div class="progress-bar"><div id="progress-inner"></div></div>
+            <div style="font-size: 1.2rem; margin-bottom: 10px; color: var(--primary-blue);" id="q-count">ප්‍රශ්නය 1/20</div>
+            <div class="question-text" id="q-text">ප්‍රශ්නය පූරණය වේ...</div>
+            <div class="options-grid" id="opt-box"></div>
+            <div style="text-align: center;">
+                <button id="next-btn" onclick="nextQ()">මීළඟ ප්‍රශ්නය ➔</button>
+            </div>
+        </div>
+
+        <div id="result-ui" style="display: none; text-align: center;">
+            <h2>ප්‍රතිඵල පුවරුව</h2>
+            <div id="student-name-display"></div>
+            <div class="score-display" id="final-score">0/20</div>
+            <p id="feedback-msg" style="font-size: 1.6rem; margin-bottom: 30px; color: #cbd5e1;"></p>
+            
+            <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 30px 0;">
+            
+            <h3 style="font-size: 2rem; color: var(--primary-blue); margin-bottom: 15px;">📊 සියලුම සිසුන්ගේ ලකුණු ලේඛනය</h3>
+            <table class="score-table">
+                <thead>
+                    <tr>
+                        <th>අනු අංකය</th>
+                        <th>සිසුවාගේ නම</th>
+                        <th>ලබාගත් ලකුණු (20 න්)</th>
+                        <th>ප්‍රතිශතය (%)</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    </tbody>
+            </table>
+
+            <button class="btn-block" style="margin-top: 30px;" onclick="resetForNextStudent()">මීළඟ සිසුවා සඳහා සූදානම් කරන්න ➔</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "රු. 500 ကට ගත් පෑනක් රු. 600 ကට විකුණූ විට ලාභ ප්‍රතිශතය සොයන්න.", a: "20%", opts: ["15%", "20%", "25%"] },
+            { q: "රු. 1,200 ကට ගත් බෑගයක් රු. 900 ကට විකුණූ විට අලාභ ප්‍රතිශතය කොපමණද?", a: "25%", opts: ["20%", "25%", "30%"] },
+            { q: "රු. 8,000 ကට ගත් ගුවන් විදුලි යන්ත්‍රයක් රු. 10,000 ကට විකුණූ විට ලැබෙන ලාභ ප්‍රතිශතය සොයන්න.", a: "25%", opts: ["20%", "25%", "35%"] },
+            { q: "රු. 2,000 ကට ගත් සපත්තුවක් රු. 1,500 ကට විකුණූ විට සිදුවන අලාභ ප්‍රතිශතය සොයන්න.", a: "25%", opts: ["15%", "20%", "25%"] },
+            { q: "වෙළෙන්දෙකු රු. 40 ကට ගත් පොල් ගෙඩියක් රු. 52 ကට විකුණයි. ඔහුගේ ලාභ ප්‍රතිශතය සොයන්න.", a: "30%", opts: ["25%", "30%", "35%"] },
+            { q: "රු. 25,000 ကට ගත් රූපවාහිනියක් රු. 22,500 ကට විකුණූ විට සිදුවන අලාභ ප්‍රතිශතය සොයන්න.", a: "10%", opts: ["10%", "12%", "15%"] },
+            { q: "රු. 1,500 ကට ගත් භාණ්ඩයක් 20% က ලාභයක් ලැබෙන සේ විකුණන මිල සොයන්න.", a: "රු. 1,800", opts: ["රු. 1,650", "රු. 1,750", "රු. 1,800"] },
+            { q: "රු. 4,000 ကට ගත් සෙල්ලම් බඩුවක් 10% က අලාභයකට විකුණන්නේ නම් විකුණුම් මිල සොයන්න.", a: "රු. 3,600", opts: ["රු. 3,500", "රු. 3,600", "රු. 3,800"] },
+            { q: "රු. 12,000 ကට ගත් අල්මාරියක් 15% ක ලාභයක් ලැබෙන සේ විකුණන මිල සොයන්න.", a: "රු. 13,800", opts: ["රු. 13,500", "රු. 13,800", "රු. 14,200"] },
+            { q: "රු. 50,000 ကට ගත් පරිගණකයක් 5% က අලාභයකට විකුණන්නේ නම් විකුණුම් මිල කොපමණද?", a: "රු. 47,500", opts: ["රු. 45,000", "රු. 47,500", "රු. 48,000"] },
+            { q: "රු. 250 ကට ගත් කෑම පාර්සලයක් 30% ක ලාභයක් තබා විකුණන මිල සොයන්න.", a: "රු. 325", opts: ["රු. 300", "රු. 325", "රු. 350"] },
+            { q: "භාණ්ඩයක් රු. 660 ကට විකිණීමෙන් 10% ක ලාභයක් ලැබුණි නම් එහි ගැනුම් මිල සොයන්න.", a: "රු. 600", opts: ["රු. 580", "රු. 600", "රු. 620"] },
+            { q: "භාණ්ඩයක් රු. 1,800 ကට විකිණීමෙන් 10% ක අලාභයක් සිදුවිය. එහි ගැනුම් මිල කොපමණද?", a: "රු. 2,000", opts: ["රු. 1,950", "රු. 2,000", "රු. 2,200"] },
+            { q: "25% ක ලාභයක් සහිතව රු. 1,250 ကට විකුණූ ඔරලෝසුවක ගැනුම් මිල සොයන්න.", a: "රු. 1,000", opts: ["රු. 900", "රු. 1,000", "රු. 1,100"] },
+            { q: "20% ක අලාභයක් සහිතව රු. 4,000 ကට විකුණූ ජංගම දුරකථනයක පිරිවැය සොයන්න.", a: "රු. 5,000", opts: ["රු. 4,500", "රු. 4,800", "රු. 5,000"] },
+            { q: "රු. 4,000 ကට ගත් භාණ්ඩයක් රු. 4,600 ကට විකුණූ විට ලැබෙන ලාභ ප්‍රතිශතය සොයන්න.", a: "15%", opts: ["10%", "12%", "15%"] },
+            { q: "රු. 3,000 ကට ගත් සාරියක් 12% ක ලාභයක් ලැබෙන සේ විකිණිය යුතු මිල සොයන්න.", a: "රු. 3,360", opts: ["රු. 3,240", "රු. 3,360", "රු. 3,400"] },
+            { q: "භාණ්ඩයක් රු. 900 ကට විකිණීමෙන් 25% ක අලාභයක් සිදුවේ නම් එහි ගැනුම් මිල සොයන්න.", a: "රු. 1,200", opts: ["රු. 1,100", "රු. 1,150", "රු. 1,200"] },
+            { q: "රු. 5,000 ကට ගත් බයිසිකලයක් රු. 6,500 ကට විකිණීමෙන් ලැබෙන ලාභ ප්‍රතිශතය සොයන්න.", a: "30%", opts: ["25%", "30%", "35%"] },
+            { q: "රු. 8,000 ကට ගත් භාණ්ඩයක් රු. 7,200 ကට විකුණූ විට සිදුවන අලාභ ප්‍රතිශතය සොයන්න.", a: "10%", opts: ["8%", "10%", "12%"] }
+        ];
+
+        let index = 0;
+        let score = 0;
+        let studentName = "";
+        let allStudentsRecords = [];
+
+        function startQuiz() {
+            const nameInput = document.getElementById("student-name").value.trim();
+            if (nameInput === "") {
+                alert("කරුණාකර ප්‍රශ්නාවලියට ඇතුළත් වීමට ඔබේ නම සටහන් කරන්න!");
+                return;
+            }
+            studentName = nameInput;
+            document.getElementById("login-ui").style.display = "none";
+            document.getElementById("quiz-ui").style.display = "block";
+            load();
+        }
+
+        function load() {
+            const current = quizData[index];
+            document.getElementById("q-count").innerText = `ප්‍රශ්නය ${index + 1}/20`;
+            document.getElementById("q-text").innerText = current.q;
+            document.getElementById("progress-inner").style.width = ((index + 1) / 20 * 100) + "%";
+            
+            // පිළිතුරු ලැයිස්තුව පිටපත් කර (Shuffling) කලවම් කිරීම
+            let shuffledOptions = [...current.opts];
+            shuffledOptions.sort(() => Math.random() - 0.5);
+
+            const box = document.getElementById("opt-box");
+            box.innerHTML = "";
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => check(btn, opt);
+                box.appendChild(btn);
+            });
+            document.getElementById("next-btn").style.display = "none";
+        }
+
+        function check(btn, val) {
+            const correct = quizData[index].a;
+            const all = document.querySelectorAll(".option-btn");
+            all.forEach(b => b.disabled = true);
+
+            if(val === correct) {
+                btn.classList.add("correct");
+                score++;
+            } else {
+                btn.classList.add("wrong");
+                all.forEach(b => { if(b.innerText === correct) b.classList.add("correct"); });
+            }
+            document.getElementById("next-btn").style.display = "inline-block";
+        }
+
+        function nextQ() {
+            index++;
+            if(index < quizData.length) load();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById("quiz-ui").style.display = "none";
+            document.getElementById("result-ui").style.display = "block";
+            
+            document.getElementById("student-name-display").innerText = `සිසුවාගේ නම: ${studentName}`;
+            document.getElementById("final-score").innerText = `${score}/20`;
+            
+            if (score >= 15) {
+                document.getElementById("feedback-msg").innerText = "විශිෂ්ටයි! ඔබ මෙම ඒකකය ඉතා හොඳින් වටහාගෙන ඇත.";
+            } else if (score >= 10) {
+                document.getElementById("feedback-msg").innerText = "හොඳයි! තව දුරටත් පුහුණු වන්න.";
+            } else {
+                document.getElementById("feedback-msg").innerText = "නැවත උත්සාහ කර ලකුණු වැඩි කරගනිමු.";
+            }
+
+            const percentage = ((score / 20) * 100).toFixed(0);
+            allStudentsRecords.push({ name: studentName, score: score, percent: percentage });
+            
+            updateLeaderboardTable();
+        }
+
+        function updateLeaderboardTable() {
+            const tbody = document.getElementById("leaderboard-body");
+            tbody.innerHTML = "";
+            
+            allStudentsRecords.forEach((student, i) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${i + 1}</td>
+                    <td style="text-align: left; padding-left: 30px; font-weight: bold;">${student.name}</td>
+                    <td>${student.score}</td>
+                    <td>${student.percent}%</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function resetForNextStudent() {
+            index = 0;
+            score = 0;
+            studentName = "";
+            document.getElementById("student-name").value = "";
+            document.getElementById("result-ui").style.display = "none";
+            document.getElementById("login-ui").style.display = "block";
+        }
+
+        function showRecordsOnly() {
+            document.getElementById("login-ui").style.display = "none";
+            document.getElementById("result-ui").style.display = "block";
+            document.getElementById("student-name-display").innerText = "නාම ලේඛන පරීක්ෂාව";
+            document.getElementById("final-score").innerText = "-";
+            document.getElementById("feedback-msg").innerText = "මෙතෙක් ප්‍රශ්නාවලිය අවසන් කළ සිසුන්ගේ ලැයිස්තුව පහතින් දැක්වේ.";
+            updateLeaderboardTable();
+        }
+    </script>
+</body>
+</html>
